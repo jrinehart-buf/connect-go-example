@@ -39,7 +39,7 @@ const (
 
 // GreetServiceClient is a client for the greet.v1.GreetService service.
 type GreetServiceClient interface {
-	Greet(context.Context, *v1.GreetRequest) (*v1.GreetResponse, error)
+	Greet(context.Context) (*connect.ClientStreamForClientSimple[v1.GreetRequest, v1.GreetResponse], error)
 }
 
 // NewGreetServiceClient constructs a client for the greet.v1.GreetService service. By default, it
@@ -57,7 +57,6 @@ func NewGreetServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			httpClient,
 			baseURL+GreetServiceGreetProcedure,
 			connect.WithSchema(greetServiceMethods.ByName("Greet")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
 	}
@@ -69,17 +68,13 @@ type greetServiceClient struct {
 }
 
 // Greet calls greet.v1.GreetService.Greet.
-func (c *greetServiceClient) Greet(ctx context.Context, req *v1.GreetRequest) (*v1.GreetResponse, error) {
-	response, err := c.greet.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+func (c *greetServiceClient) Greet(ctx context.Context) (*connect.ClientStreamForClientSimple[v1.GreetRequest, v1.GreetResponse], error) {
+	return c.greet.CallClientStreamSimple(ctx)
 }
 
 // GreetServiceHandler is an implementation of the greet.v1.GreetService service.
 type GreetServiceHandler interface {
-	Greet(context.Context, *v1.GreetRequest) (*v1.GreetResponse, error)
+	Greet(context.Context, *connect.ClientStream[v1.GreetRequest]) (*v1.GreetResponse, error)
 }
 
 // NewGreetServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -89,11 +84,10 @@ type GreetServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewGreetServiceHandler(svc GreetServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	greetServiceMethods := v1.File_greet_v1_greet_proto.Services().ByName("GreetService").Methods()
-	greetServiceGreetHandler := connect.NewUnaryHandlerSimple(
+	greetServiceGreetHandler := connect.NewClientStreamHandlerSimple(
 		GreetServiceGreetProcedure,
 		svc.Greet,
 		connect.WithSchema(greetServiceMethods.ByName("Greet")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
 	return "/greet.v1.GreetService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -109,6 +103,6 @@ func NewGreetServiceHandler(svc GreetServiceHandler, opts ...connect.HandlerOpti
 // UnimplementedGreetServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedGreetServiceHandler struct{}
 
-func (UnimplementedGreetServiceHandler) Greet(context.Context, *v1.GreetRequest) (*v1.GreetResponse, error) {
+func (UnimplementedGreetServiceHandler) Greet(context.Context, *connect.ClientStream[v1.GreetRequest]) (*v1.GreetResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("greet.v1.GreetService.Greet is not implemented"))
 }

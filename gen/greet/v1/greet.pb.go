@@ -117,9 +117,9 @@ const file_greet_v1_greet_proto_rawDesc = "" +
 	"\fGreetRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"+\n" +
 	"\rGreetResponse\x12\x1a\n" +
-	"\bgreeting\x18\x01 \x01(\tR\bgreeting2M\n" +
-	"\fGreetService\x12=\n" +
-	"\x05Greet\x12\x16.greet.v1.GreetRequest\x1a\x17.greet.v1.GreetResponse\"\x03\x90\x02\x01B\x1eZ\x1cexample/gen/greet/v1;greetv1b\x06proto3"
+	"\bgreeting\x18\x01 \x01(\tR\bgreeting2L\n" +
+	"\fGreetService\x12<\n" +
+	"\x05Greet\x12\x16.greet.v1.GreetRequest\x1a\x17.greet.v1.GreetResponse\"\x00(\x01B\x1eZ\x1cexample/gen/greet/v1;greetv1b\x06proto3"
 
 var (
 	file_greet_v1_greet_proto_rawDescOnce sync.Once
